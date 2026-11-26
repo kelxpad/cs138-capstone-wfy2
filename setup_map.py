@@ -1,14 +1,40 @@
 import geopandas as gpd
 import numpy as np
 import numpy.typing as npt
+
 from shapely.geometry import Point
 from dataclasses import dataclass
+from enum import IntEnum
+from pyproj import Transformer
+
+## Sugar for fast conversion
+TRANSFORMER = Transformer.from_crs(
+    "EPSG:4326",
+    "EPSG:32651",
+    always_xy=True
+)
+
+class LocationType(IntEnum):
+    WEATHER_STATION = 0
 
 @dataclass
 class Location:
     name: str
+    type: LocationType
     latitude: float
     longitude: float
+    x: float
+    y: float
+
+    def __init__(self, name: str, type: LocationType, latitude: float, longitude: float):
+        self.name = name
+        self.latitude = latitude
+        self.longitude = longitude
+        self.type = type
+
+        x, y = convert_latlong_to_projected(latitude, longitude)
+        self.x, self.y = x, y 
+
 
 def main():
     SPACING = 50
@@ -54,8 +80,12 @@ def main():
     print(grid)
     # grid.to_file("grid.geojson", driver="GeoJSON")
 
-def convert_latlong_to_projected(p: Point):
-    pass
+def convert_latlong_to_projected(
+    latitude: float,
+    longitude: float
+) -> tuple[float, float]:
+    x, y = TRANSFORMER.transform(longitude, latitude)
+    return x, y
 
 if __name__ == "__main__":
     main()
