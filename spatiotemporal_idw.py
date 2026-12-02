@@ -37,14 +37,16 @@ def create_st_points(data: DataFrame, locations: DataFrame) -> list[Spatiotempor
         else: 
             station: DataFrame = (locations[locations["Station Name"] == loc])
             # print(station.values[0])
-            lat, long = convert_latlong_to_projected(station.values[0][3], station.values[0][4])
+
+            # latitude is the y axis, longitude is the x axis
+            y, x = convert_latlong_to_projected(station.values[0][3], station.values[0][4])
             time = 1        # use day of the month
 
             concentrations = data[loc].astype(float)
             assert len(concentrations) == 30
 
             for i in range(30): 
-                st_point = SpatiotemporalPoint(point_id, station.values[0], lat, long, time, concentrations[i])
+                st_point = SpatiotemporalPoint(point_id, station.values[0], x, y, time, concentrations[i])
                 points.append(st_point)
                 time += 1
 
