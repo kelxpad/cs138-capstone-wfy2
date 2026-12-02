@@ -4,10 +4,11 @@ Implements the spatiotemporal IDW formulation of Li et al. (2014) and
 querying nearest neighbors via Elliot's implementation in knearestneighbors.py.
 """
 
-import math
+import math, pandas as pd
 
 from dataclasses import dataclass
 from knearestneighbors import Axis, TreeNode, buildTree, nearest_neighbors
+from pandas import DataFrame
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,53 @@ class SpatiotemporalPoint:
     def pm25(self) -> float:
         return self.w_i
 
+
+
+def convertToCartesian(origin: tuple[float, float], point: tuple[float, float]): 
+    """
+    The arguments are in degrees of latitude and longitude. While these are not 
+    precisely convertable to flat units of distance, QC is small enough that the 
+    error should be negligible.
+
+    https://www.nhc.noaa.gov/gccalc.shtml
+    According to this lat/long distance calculator, the distance between 121.039702 E
+    and 121.028112 E (0.01159 degrees longitude) at 14.720596 N is rounded up to 1 km, 
+    and the distance between 14.720596 N and 14.690552 N (0.030044 degrees latitude) at 
+    121.039702 E is rounded up to 3 km. To simplify things, we will apply the conversion
+    factor of 0.01 degrees lat/long = 1 km. 
+
+    1 unit is roughly 1 km, since Novaliches is very far.
+    """
+    lat: int = round((point[0] - origin[0])) * 100
+    long: int = round((point[1] - origin[1]) * 100)
+
+    return (lat, long)
+
+def createSTPoints(origin: tuple[float, float], data: DataFrame, locations: DataFrame): 
+    points: list[SpatiotemporalPoint] = list() 
+    point_id: int = 0
+
+    # go column by column
+    for loc in data.columns[1:]: 
+        if loc == "Batasan Hills Barangay Hall": 
+            continue
+        else: 
+            station: DataFrame = (locations[locations["Station Name"] == loc])
+            print(station.values)
+            lat, long = convertToCartesian(origin, (station.values[3], station.values[4]))
+            time = 1        # use day of the month
+
+            concentrations = data[loc].astype(float)
+            assert len(concentrations) == 30
+
+            for i in range(30): 
+                st_point = SpatiotemporalPoint(point_id, station.values[0], lat, long, time, concentrations[i])
+                points.append(st_point)
+                time += 1
+
+            point_id += 1
+
+    return points
 
 def build_spatiotemporal_tree(st_points: list[SpatiotemporalPoint], c: float) -> tuple[TreeNode | None, dict[int, float]]:
     """Build a 3D k-d tree over (x, y, c * t) and return the (root, pm25s)"""
@@ -74,7 +122,7 @@ def get_concentration(
     if not neighbors:
         # not sure yet what value it should be
         print("No neighbors, or k = 0")
-        return pm25s[root.id]       # this just returns the exact PM2.5 value at root
+        return pm25s[root.id] if root is not None else (-1.0 )      # this just returns the exact PM2.5 value at root
 
     # for exact space-time matches, where the distance is close to 0 to avoid div/zero
     w_exact = [pm25s[nei.id] for nei in neighbors if nei.distance_sq <= 1e-18]
