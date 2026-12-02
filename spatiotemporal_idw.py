@@ -26,7 +26,7 @@ class SpatiotemporalPoint:
     def pm25(self) -> float:
         return self.w_i
 
-def createSTPoints(data: DataFrame, locations: DataFrame) -> list[SpatiotemporalPoint]: 
+def create_st_points(data: DataFrame, locations: DataFrame) -> list[SpatiotemporalPoint]: 
     points: list[SpatiotemporalPoint] = list() 
     point_id: int = 0
 
