@@ -36,8 +36,8 @@ def create_st_points(data: DataFrame, locations: DataFrame) -> list[Spatiotempor
             continue
         else: 
             station: DataFrame = (locations[locations["Station Name"] == loc])
-            print(station.values)
-            lat, long = convert_latlong_to_projected(station.values[3], station.values[4])
+            # print(station.values[0])
+            lat, long = convert_latlong_to_projected(station.values[0][3], station.values[0][4])
             time = 1        # use day of the month
 
             concentrations = data[loc].astype(float)
