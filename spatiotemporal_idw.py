@@ -4,11 +4,12 @@ Implements the spatiotemporal IDW formulation of Li et al. (2014) and
 querying nearest neighbors via Elliot's implementation in knearestneighbors.py.
 """
 
-import math, pandas as pd
+import math
 
 from dataclasses import dataclass
 from knearestneighbors import Axis, TreeNode, buildTree, nearest_neighbors
 from pandas import DataFrame
+from setup_map import convert_latlong_to_projected
 
 
 @dataclass(frozen=True)
@@ -25,28 +26,6 @@ class SpatiotemporalPoint:
     def pm25(self) -> float:
         return self.w_i
 
-
-
-def convertToCartesian(origin: tuple[float, float], point: tuple[float, float]) -> tuple[float, float]: 
-    """
-    The arguments are in degrees of latitude and longitude. While these are not 
-    precisely convertable to flat units of distance, QC is small enough that the 
-    error should be negligible.
-
-    https://www.nhc.noaa.gov/gccalc.shtml
-    According to this lat/long distance calculator, the distance between 121.039702 E
-    and 121.028112 E (0.01159 degrees longitude) at 14.720596 N is rounded up to 1 km, 
-    and the distance between 14.720596 N and 14.690552 N (0.030044 degrees latitude) at 
-    121.039702 E is rounded up to 3 km. To simplify things, we will apply the conversion
-    factor of 0.01 degrees lat/long = 1 km. 
-
-    1 unit is roughly 1 km, since Novaliches is very far.
-    """
-    lat: int = round((point[0] - origin[0])) * 100
-    long: int = round((point[1] - origin[1]) * 100)
-
-    return (lat, long)
-
 def createSTPoints(origin: tuple[float, float], data: DataFrame, locations: DataFrame) -> list[SpatiotemporalPoint]: 
     points: list[SpatiotemporalPoint] = list() 
     point_id: int = 0
@@ -58,7 +37,7 @@ def createSTPoints(origin: tuple[float, float], data: DataFrame, locations: Data
         else: 
             station: DataFrame = (locations[locations["Station Name"] == loc])
             print(station.values)
-            lat, long = convertToCartesian(origin, (station.values[3], station.values[4]))
+            lat, long = convert_latlong_to_projected(station.values[3], station.values[4])
             time = 1        # use day of the month
 
             concentrations = data[loc].astype(float)
