@@ -27,7 +27,7 @@ class SpatiotemporalPoint:
 
 
 
-def convertToCartesian(origin: tuple[float, float], point: tuple[float, float]): 
+def convertToCartesian(origin: tuple[float, float], point: tuple[float, float]) -> tuple[float, float]: 
     """
     The arguments are in degrees of latitude and longitude. While these are not 
     precisely convertable to flat units of distance, QC is small enough that the 
@@ -47,7 +47,7 @@ def convertToCartesian(origin: tuple[float, float], point: tuple[float, float]):
 
     return (lat, long)
 
-def createSTPoints(origin: tuple[float, float], data: DataFrame, locations: DataFrame): 
+def createSTPoints(origin: tuple[float, float], data: DataFrame, locations: DataFrame) -> list[SpatiotemporalPoint]: 
     points: list[SpatiotemporalPoint] = list() 
     point_id: int = 0
 
