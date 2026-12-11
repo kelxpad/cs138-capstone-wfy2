@@ -1,7 +1,6 @@
 import geopandas as gpd
 import numpy as np
 import numpy.typing as npt
-
 from shapely.geometry import Point
 from dataclasses import dataclass
 from enum import IntEnum

@@ -5,16 +5,15 @@ querying nearest neighbors via Elliot's implementation in knearestneighbors.py.
 """
 
 import math
-
 from dataclasses import dataclass
 from knearestneighbors import Axis, TreeNode, buildTree, nearest_neighbors
-from pandas import DataFrame
+from pandas import DataFrame, isna, to_datetime, to_numeric
 from setup_map import convert_latlong_to_projected
 
 
 @dataclass(frozen=True)
 class SpatiotemporalPoint:
-    """Air-quality observatoin at some position and time"""
+    """Air-quality observation at a projected position and time."""
     id: int
     station_id: int
     x: float
@@ -26,38 +25,34 @@ class SpatiotemporalPoint:
     def pm25(self) -> float:
         return self.w_i
 
-def create_st_points(data: DataFrame, locations: DataFrame) -> list[SpatiotemporalPoint]: 
-    points: list[SpatiotemporalPoint] = list() 
-    point_id: int = 0
+def create_st_points(data: DataFrame, locations: DataFrame) -> list[SpatiotemporalPoint]:
+    """Use day-of-month times for a single month of daily station readings."""
+    dates = to_datetime(data["Date"]).dt.normalize()
+    if dates.isna().any() or dates.duplicated().any() or dates.dt.to_period("M").nunique() != 1:
+        raise ValueError("Expected unique observation dates within one month.")
+    days = dates.dt.day.to_numpy()
+    stations = locations.set_index("Station Name")
+    if not stations.index.is_unique:
+        raise ValueError("Station names must be unique in the location table.")
+    points: list[SpatiotemporalPoint] = []
 
-    # go column by column
-    for loc in data.columns[1:]: 
-        if loc == "Batasan Hills Barangay Hall": 
-            continue
-        else: 
-            station: DataFrame = (locations[locations["Station Name"] == loc])
-            # print(station.values[0])
-
-            # latitude is the y axis, longitude is the x axis
-            y, x = convert_latlong_to_projected(station.values[0][3], station.values[0][4])
-            time = 1        # use day of the month
-
-            concentrations = data[loc].astype(float)
-            assert len(concentrations) == 30
-
-            for i in range(30): 
-                st_point = SpatiotemporalPoint(point_id, station.values[0], x, y, time, concentrations[i])
-                points.append(st_point)
-                time += 1
-
-            point_id += 1
+    for name in data.columns.drop("Date"):
+        if name == "Batasan Hills Barangay Hall" and name not in stations.index:
+            continue  # The supplied workbook has no coordinate match for this station.
+        station = stations.loc[name]
+        x, y = convert_latlong_to_projected(station["Latitude"], station["Longitude"])
+        station_id = int(station["ID"])
+        for day, value in zip(days, to_numeric(data[name])):
+            if isna(value):
+                continue
+            points.append(SpatiotemporalPoint(len(points), station_id, x, y, int(day), float(value)))
 
     return points
 
 def build_spatiotemporal_tree(st_points: list[SpatiotemporalPoint], c: float) -> tuple[TreeNode | None, dict[int, float]]:
     """Build a 3D k-d tree over (x, y, c * t) and return the (root, pm25s)"""
-    if c <= 0:
-        raise ValueError("Scaling factor c must be positive.")
+    if not math.isfinite(c) or c <= 0:
+        raise ValueError("Scaling factor c must be finite and positive.")
 
     tree_points = [
         (stp.id, (stp.x, stp.y, c * stp.t))
@@ -65,6 +60,8 @@ def build_spatiotemporal_tree(st_points: list[SpatiotemporalPoint], c: float) ->
     ]
 
     pm25s = {stp.id: stp.pm25 for stp in st_points}  # for easier access
+    if len(pm25s) != len(st_points):
+        raise ValueError("Spatiotemporal observation IDs must be unique.")
     root = buildTree(tree_points, 0, len(tree_points), Axis.X, dims=3)
 
     return (root, pm25s)
