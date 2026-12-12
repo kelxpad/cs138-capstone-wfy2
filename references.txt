@@ -92,3 +92,7 @@ https://chatgpt.com/share/6afdb65f-ff1c-83ee-82a1-205de6839e80 - second debuggin
 https://chatgpt.com/share/6afdb672-0e90-83e8-846d-920cf188d9af - first debugging wave
 Descriptions are from the original source list. Shared-chat contents could not
 be retrieved during verification; no support claims are made from those chats.
+
+LLM 4: More ChatGPT for least squares
+
+https://chatgpt.com/share/6b1cb869-6a84-83ec-b1dc-bd8d8776c7e4 - debugging + conceptual stuff
