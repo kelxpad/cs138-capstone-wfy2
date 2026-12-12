@@ -1,0 +1,62 @@
+{
+  "commonwealth_u_turn": {
+    "latitude": 14.65685149022156,
+    "longitude": 121.05798160703597
+  },
+  "commonwealth_exit": {
+    "latitude": 14.653194353134149,
+    "longitude": 121.0518629328059
+  },
+  "visayas_ave_entry": {
+    "latitude": 14.6543032944387,
+    "longitude": 121.04779684196188
+  },
+  "visayas_ave_exit": {
+    "latitude": 14.653997796788266,
+    "longitude": 121.04724464889253
+  },
+  "north_ave_entry": {
+    "latitude": 14.652817272326889,
+    "longitude": 121.0465184930967
+  },
+  "sm_north": {
+    "latitude": 14.65544541048999,
+    "longitude": 121.03144177145735
+  },
+  "north_ave_exit": {
+    "latitude": 14.651415175272941,
+    "longitude": 121.04653863125054
+  },
+  "quezon_ave_entry": {
+    "latitude": 14.650586491641143,
+    "longitude": 121.04680060901062
+  },
+  "quezon_ave_exit": {
+    "latitude": 14.649548495926219,
+    "longitude": 121.04756303613277
+  },
+  "east_ave_entry": {
+    "latitude": 14.649108731779517,
+    "longitude": 121.04798084126138
+  },
+  "east_ave_exit": {
+    "latitude": 14.648558374358705,
+    "longitude": 121.04938799401972
+  },
+  "kalayaan_ave_entry": {
+    "latitude": 14.648720051284657,
+    "longitude": 121.05086088346664
+  },
+  "kalayaan_ave_exit": {
+    "latitude": 14.648938126950812,
+    "longitude": 121.05117955610837
+  },
+  "commonwealth_ave_entry": {
+    "latitude": 14.65232953091885,
+    "longitude": 121.05172805299334
+  },
+  "univ_ave_entry": {
+    "latitude": 14.654216975154867,
+    "longitude": 121.05429297919302
+  }
+}
