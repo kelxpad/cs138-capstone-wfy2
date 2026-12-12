@@ -1,0 +1,15 @@
+interval,start_hour,four_wheeled,two_wheeled,total,cached_match,formula_match,pdf_match,source_date,profile_kind,normalized_total
+6:00AM - 7:00AM,6,4024,3273,7297,True,True,True,unconfirmed,derived scenario profile,0.7908618674181137
+7:00AM - 8:00AM,7,4799,5976,10775,True,True,True,unconfirmed,derived scenario profile,1.1678137071988728
+8:00AM - 9:00AM,8,5304,4312,9616,True,True,True,unconfirmed,derived scenario profile,1.0421992211994766
+9:00AM - 10:00AM,9,5734,4661,10395,True,True,True,unconfirmed,derived scenario profile,1.1266286298220216
+10:00AM - 11:00AM,10,4984,4050,9034,True,True,True,unconfirmed,derived scenario profile,0.979121023743352
+11:00AM - 12:00PM,11,4592,3732,8324,True,True,True,unconfirmed,derived scenario profile,0.9021699581181826
+12:00PM - 1:00PM,12,4463,3628,8091,True,True,True,unconfirmed,derived scenario profile,0.8769170027792186
+1:00PM - 2:00PM,13,5053,4107,9160,True,True,True,unconfirmed,derived scenario profile,0.9927771283472553
+2:00PM - 3:00PM,14,5595,4548,10143,True,True,True,unconfirmed,derived scenario profile,1.099316420614215
+3:00PM - 4:00PM,15,5174,4206,9380,True,True,True,unconfirmed,derived scenario profile,1.0166211205128006
+4:00PM - 5:00PM,16,4968,4037,9005,True,True,True,unconfirmed,derived scenario profile,0.9759779520488028
+5:00PM - 6:00PM,17,5631,5203,10834,True,True,True,unconfirmed,derived scenario profile,1.1742082323705418
+6:00PM - 7:00PM,18,5174,4205,9379,True,True,True,unconfirmed,derived scenario profile,1.01651273873023
+7:00PM - 8:00PM,19,4270,3470,7740,True,True,True,unconfirmed,derived scenario profile,0.8388749970969166
