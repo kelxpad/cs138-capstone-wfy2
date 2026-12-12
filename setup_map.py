@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from enum import IntEnum
 from pyproj import Transformer
 import json
+import requests
+
+## install "pip install requests"
 
 ## Sugar for fast conversion
 TRANSFORMER = Transformer.from_crs(
@@ -47,6 +50,11 @@ class Location:
         x, y = convert_latlong_to_projected(latitude, longitude)
         self.x, self.y = x - CORRECTION[0], y - CORRECTION[1] 
 
+@dataclass
+class Segment:
+    start: Location
+    end: Location
+    unit: tuple[float, float] ## dis, time
 
 def main():
     SPACING = 50
@@ -91,7 +99,44 @@ def main():
     ## load locations from json file
     locations = load_locations("route_sm_points.json")
     for x in locations:
-        print(locations[x])
+        print(x)
+
+    ## NOTE: THIS IS IN METERS
+    SM_NORTH_ROUTE = [
+        Segment(locations["commonwealth_u_turn"], locations["commonwealth_exit"],
+                get_road_distance(locations["commonwealth_u_turn"], locations["commonwealth_exit"])),
+
+        Segment(locations["commonwealth_exit"], locations["visayas_ave_entry"],
+                get_road_distance(locations["commonwealth_exit"], locations["visayas_ave_entry"])),
+
+        Segment(locations["visayas_ave_entry"], locations["north_ave_entry"],
+                get_road_distance(locations["visayas_ave_entry"], locations["north_ave_entry"])),
+
+        Segment(locations["north_ave_entry"], locations["sm_north"],
+                get_road_distance(locations["north_ave_entry"], locations["sm_north"])),
+
+        Segment(locations["sm_north"], locations["north_ave_exit"],
+                get_road_distance(locations["sm_north"], locations["north_ave_exit"])),
+
+        Segment(locations["north_ave_exit"], locations["quezon_ave_entry"],
+                get_road_distance(locations["north_ave_exit"], locations["quezon_ave_entry"])),
+
+        Segment(locations["quezon_ave_entry"], locations["east_ave_entry"],
+                get_road_distance(locations["quezon_ave_entry"], locations["east_ave_entry"])),
+
+        Segment(locations["east_ave_entry"], locations["kalayaan_ave_entry"],
+                get_road_distance(locations["east_ave_entry"], locations["kalayaan_ave_entry"])),
+
+        Segment(locations["kalayaan_ave_entry"], locations["commonwealth_ave_entry"],
+                get_road_distance(locations["kalayaan_ave_entry"], locations["commonwealth_ave_entry"])),
+
+        Segment(locations["commonwealth_ave_entry"], locations["univ_ave_entry"],
+                get_road_distance(locations["commonwealth_ave_entry"], locations["univ_ave_entry"])),
+    ]
+
+    ## DEBUG: Check locs
+    for x in SM_NORTH_ROUTE:
+        print(x.unit[0])
 
 
     # print(points)
@@ -117,7 +162,42 @@ def load_locations(filepath: str) -> dict[str, Location]:
 
     return locations
 
+import requests
 
+def get_road_distance(
+    origin: Location,
+    destination: Location
+) -> tuple[float, float]:
+    """
+    Returns [dis, time]
+    """
+
+    url = (
+        "https://router.project-osrm.org/route/v1/driving/"
+        f"{origin.longitude},{origin.latitude};"
+        f"{destination.longitude},{destination.latitude}"
+    )
+
+    response = requests.get(
+        url,
+        params={
+            "overview": "false"
+        },
+        timeout=15
+    )
+
+    response.raise_for_status()
+    data = response.json()
+
+    if data["code"] != "Ok":
+        raise ValueError(f"Routing failed: {data['code']}")
+
+    route = data["routes"][0]
+
+    distance = route["distance"]  # meters
+    duration = route["duration"]  # seconds
+
+    return distance, duration
 
 
 ## commonwealth u-turn: 14.65685149022156, 121.05798160703597
@@ -140,3 +220,4 @@ def load_locations(filepath: str) -> dict[str, Location]:
 
 if __name__ == "__main__":
     main()
+
