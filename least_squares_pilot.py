@@ -1,5 +1,6 @@
 import numpy as np
 from math import sqrt
+from pathlib import Path
 
 def create_matrix(data: np.array[np.array[np.float]]) -> np.array[np.array[float]]:
     """Create the matrix for solving"""
