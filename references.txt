@@ -95,4 +95,5 @@ be retrieved during verification; no support claims are made from those chats.
 
 LLM 4: More ChatGPT for least squares
 
-https://chatgpt.com/share/6b1cb869-6a84-83ec-b1dc-bd8d8776c7e4 - debugging + conceptual stuff
+https://chatgpt.com/share/6b1cf7ad-1294-83ec-a68e-4b80100bbe16 - debugging + conceptual stuff
+https://chatgpt.com/share/6b1cf7ba-2838-83ec-a73b-334cb10b4cf1 - more cocneptual modelling stuff attempt
